@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Neighborhoods Matter: Traversal Context and Provenance in Agentic GraphRAG</title>
+<meta name="description" content="An agent exploring a knowledge graph visits about 12 entities and cites about 2. We change the graph and ask again to see whether those citations explain the answer.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Why Neighborhoods Matter">
+<meta property="og:description" content="An agent exploring a knowledge graph visits about 12 entities and cites about 2. We change the graph and ask again to see whether those citations explain the answer.">
+<meta property="og:url" content="https://aiml-sdu.github.io/neighborhoods-matter-page/">
+<meta name="citation_title" content="Why Neighborhoods Matter: Traversal Context and Provenance in Agentic GraphRAG">
+<meta name="citation_author" content="Terrenzi, Riccardo">
+<meta name="citation_author" content="von Zastrow, Maximilian">
+<meta name="citation_author" content="Ayvaz, Serkan">
+<meta name="citation_publication_date" content="2026/05/14">
+<meta name="citation_arxiv_id" content="2605.15109">
+<meta name="citation_pdf_url" content="https://arxiv.org/pdf/2605.15109">
+<link rel="icon" href="static/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/style.css">
+<script defer src="static/data.js"></script>
+<script defer src="static/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="band hero">
+  <div class="in hero-grid">
+    <div>
+      <h1>The agent visits 12 entities and cites 2. Do the other 10 matter?</h1>
+      <p class="lead">In our experiments, yes. When an AI agent explores a knowledge graph, its citations point to evidence it needs, but they leave out context that also shapes the answer.</p>
+      <p class="paper"><b>Why Neighborhoods Matter: Traversal Context and Provenance in Agentic GraphRAG</b><br>
+      <a href="https://ricter22.github.io/">Riccardo Terrenzi</a>, Maximilian von Zastrow and Serkan Ayvaz<br>
+      Centre for Industrial Software, University of Southern Denmark<br>
+      GenAIK-NORA Workshop, IJCAI-ECAI 2026</p>
+      <nav class="links" aria-label="Paper links"><a href="https://arxiv.org/abs/2605.15109">arXiv</a><a href="https://arxiv.org/pdf/2605.15109">PDF</a><a href="#cite">Cite</a></nav>
+    </div>
+    <figure><svg id="g-hero" viewBox="0 0 560 430" role="img" aria-label="A graph with 24 entities: 2 cited, 10 visited but not cited, 12 not visited"></svg>
+    <p class="key"><span><i class="c"></i>Cited</span><span><i class="v"></i>Visited, not cited</span><span><i class="n"></i>Not visited</span></p>
+    <figcaption>Illustration, drawn with the agent’s rounded averages: 11.9 entities visited and 1.9 cited per question.</figcaption></figure>
+  </div>
+</header>
+<main id="main">
+<section class="band">
+  <div class="in two">
+    <h2>A citation can be correct and still not explain the answer</h2>
+    <div><p>Checking a citation usually means asking whether the source supports the answer. An agent sees much more than it cites: neighbors, relations, dead ends. If that context changes the answer, the citations are an incomplete record.</p>
+    <p>So we test it directly. We record which entities the agent visited and cited for a question, change the graph around them, and ask a fresh agent the same question.</p></div>
+  </div>
+</section>
+
+<section class="band tint" id="try">
+  <div class="in">
+    <h2>Change the graph, ask again</h2>
+    <div class="lab">
+      <div class="menu" id="menu" role="group" aria-label="Change to the graph"></div>
+      <figure class="stage"><svg id="g-lab" viewBox="0 0 560 430" role="img" aria-labelledby="g-name"></svg>
+      <p class="key"><span><i class="c"></i>Cited</span><span><i class="v"></i>Visited, not cited</span><span><i class="n"></i>Not visited</span><span><i class="h"></i>Text hidden</span></p></figure>
+      <div class="out" aria-live="polite"><h3 id="g-name"></h3><p id="g-text"></p><div id="bars"></div><p class="src">Accuracy on 25 questions. The line marks each system’s baseline.</p></div>
+    </div>
+    <p class="src">The graph is an illustration. The numbers are measured (Table 2).</p>
+  </div>
+</section>
+
+<section class="band" id="findings">
+  <div class="in">
+    <h2>What the changes tell us</h2>
+    <ol class="find">
+      <li><p class="num">76 → 36%</p><h3>Citations are often necessary</h3><p>Accuracy of the plain agent when its cited entities are removed. Removing as many random entities gives 84%.</p></li>
+      <li><p class="num">80 → 28%</p><h3>Citations are not sufficient</h3><p>Accuracy of the evidence-first agent when it keeps only what it cited. Every system loses accuracy here, the plain agent least (76 → 68%).</p></li>
+      <li><p class="num">28 → 60%</p><h3>Structure carries information</h3><p>The same agent once the graph’s structure is back, with the uncited text still hidden.</p></li>
+    </ol>
+    <p class="take">For agents on graphs, provenance should cover the whole path, not only the final citations.</p>
+  </div>
+</section>
+
+<section class="band tint" id="all">
+  <div class="in">
+    <h2>All results</h2>
+    <div class="scroll" id="table"></div>
+    <p class="src">Accuracy, with the share of answers that changed below it. We left out the five questions the LLM answered correctly without any retrieval, so 25 of 30 remain. Table 2.</p>
+  </div>
+</section>
+
+<section class="band" id="setup">
+  <div class="in two">
+    <div><h2>The systems</h2>
+      <dl><dt>Agentic GraphRAG</dt><dd>An LLM explores the graph with tools: search, inspect an entity, list neighbors, read text. It then answers with citations.</dd>
+      <dt>Evidence first</dt><dd>The same agent, but it must submit and validate its evidence before it may answer.</dd>
+      <dt>Visited only</dt><dd>The same agent, but it may only cite entities it has visited.</dd>
+      <dt>GraphRAG (no agent)</dt><dd>One retrieval step puts graph context into a single prompt.</dd></dl></div>
+    <div><h2>What to keep in mind</h2>
+      <ul><li>The study is small. With 25 questions, one question is worth 4 points, and the paper reports no significance tests.</li>
+      <li>Answers also change by chance. Even random removal changed 31 to 53% of them, so compare each result with that control.</li>
+      <li>The graph is controlled: 1,815 entities and 1,692 relationships, built from 2WikiMultiHopQA. It is not a large real-world graph.</li>
+      <li>All systems use one LLM, Mistral-Small-4-119B-2603.</li></ul></div>
+  </div>
+</section>
+
+<section class="band hero" id="cite">
+  <div class="in two">
+    <div><h2>Cite this paper</h2><p>Terrenzi, R., von Zastrow, M. and Ayvaz, S. Why Neighborhoods Matter: Traversal Context and Provenance in Agentic GraphRAG. arXiv preprint arXiv:2605.15109, 2026.</p>
+    <p class="foot">A project of the <a href="https://aiml-sdu.github.io/">Applied and Interpretable Machine Learning Research Group</a>, University of Southern Denmark.</p></div>
+    <div><pre id="bib" tabindex="0">@article{terrenzi2026neighborhoods,
+  title         = {Why Neighborhoods Matter: Traversal Context
+                   and Provenance in Agentic {GraphRAG}},
+  author        = {Terrenzi, Riccardo and von Zastrow, Maximilian
+                   and Ayvaz, Serkan},
+  journal       = {arXiv preprint arXiv:2605.15109},
+  year          = {2026},
+  eprint        = {2605.15109},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2605.15109}
+}</pre><button id="copy" class="btn">Copy BibTeX</button></div>
+  </div>
+</section>
+</main>
+</body>
+</html>
